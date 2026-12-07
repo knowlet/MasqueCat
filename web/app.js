@@ -301,6 +301,11 @@ async function sendStream(addr, size, readChunk, progressEl) {
   progressEl.textContent = `sent ${off} bytes`;
 }
 
+function setSendBusy(busy) {
+  $("send-btn").disabled = busy;
+  $("send-text-btn").disabled = busy;
+}
+
 $("send-btn").onclick = async () => {
   const addr = $("send-addr").value.trim();
   const file = $("send-file").files[0];
@@ -308,7 +313,7 @@ $("send-btn").onclick = async () => {
     setStatus("Enter an address and pick a file first.");
     return;
   }
-  $("send-btn").disabled = true;
+  setSendBusy(true);
   setStatus(addr.startsWith("mc") ? "Connecting over MasqueCat WebTransport…" : "Connecting over legacy DERP…");
   try {
     await sendStream(addr, file.size,
@@ -319,7 +324,7 @@ $("send-btn").onclick = async () => {
     setStatus("Send failed: " + err.message);
     window.tcTest.errors.push(String(err));
   }
-  $("send-btn").disabled = false;
+  setSendBusy(false);
 };
 
 $("send-text-btn").onclick = async () => {
@@ -329,7 +334,7 @@ $("send-text-btn").onclick = async () => {
     setStatus("Enter an address and type some text first.");
     return;
   }
-  $("send-text-btn").disabled = true;
+  setSendBusy(true);
   setStatus(addr.startsWith("mc") ? "Connecting over MasqueCat WebTransport…" : "Connecting over legacy DERP…");
   try {
     const data = new TextEncoder().encode(text);
@@ -341,7 +346,7 @@ $("send-text-btn").onclick = async () => {
     setStatus("Send failed: " + err.message);
     window.tcTest.errors.push(String(err));
   }
-  $("send-text-btn").disabled = false;
+  setSendBusy(false);
 };
 
 // --- Test automation via query parameters ---
